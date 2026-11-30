@@ -6,7 +6,7 @@ type TDivisionSection = {
     title: string,
     weightLimit?: string,
     fighters: IFighter[],
-    isP4P: boolean
+    isP4P?: boolean
 }
 
 export const DivisionSection = ({ title, weightLimit, fighters, isP4P = false }: TDivisionSection) => {

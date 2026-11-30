@@ -19,8 +19,16 @@ export const FighterStatsChart = ({ fighter }: TFighterStatsChart) => {
 
     // конфиг для процентный баров
     const bars = [
-        { label: 'Striking accuracy', value: fighter.stats.strikingAccuracy, fillClass: 'bg-ufc-red' },
-        { label: 'Takedown defense', value: fighter.stats.takedownDefense, fillClass: 'bg-ufc-gold' },
+        { 
+            label: 'Striking accuracy', 
+            value: fighter.stats.strikingAccuracy, 
+            fillClass: 'bg-ufc-red' 
+        },
+        { 
+            label: 'Takedown defense',
+            value: fighter.stats.takedownDefense, 
+            fillClass: 'bg-ufc-gold' 
+        },
     ];
 
     // раскладываем победы по методам: KO + сабмишены, остаток - решением судей
