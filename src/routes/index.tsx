@@ -5,6 +5,7 @@ import { fetchFighters } from '../api/fighterApi'
 import { DivisionSection } from '../features/roster/DivisionSection';
 import { DivisionDevider } from '../components/DivisionDevider';
 import { RosterFilters } from '../features/roster/RosterFilters';
+import { RosterSkeleton } from '../features/roster/RosterSkeleton';
 import { z } from 'zod'
 import type { TDivision } from '../types/fighter'
 
@@ -53,7 +54,7 @@ const searchScheme = z.object({
 
 export const Route = createFileRoute('/')({
   validateSearch: searchScheme,
-  component: HomePage,
+  component: HomePage
 })
 
 
@@ -93,7 +94,7 @@ function HomePage() {
             divisions: prev.divisions.filter((division) => division !== title)
           })
         })
-        : 
+        :
         navigate({
           to: '/',
           search: (prev) => ({
@@ -111,17 +112,15 @@ function HomePage() {
     navigate({
       to: '/',
       search: (prev) => ({
-        ...prev, 
+        ...prev,
         search: value
       })
     })
   }
 
-  // если данные пока загружаются показываем загрузку
+  // если данные пока загружаются показываем скелетон
   if (isPending) {
-    return (
-      <span className='text-center text-ufc-muted py-10 animate-pulse'>Roster is loading...</span>
-    )
+    return <RosterSkeleton />
   }
 
   // если при получении возникла ошибка -  показываем сообщение
@@ -148,8 +147,20 @@ function HomePage() {
 
       {/* проходим по всем дивизионам и отображаем бойцов */}
       {visibleConfig.map((division, index, arr) => {
-        // отдельно отображаем рейтинг P4P
-        if (division.isP4P) {
+        // отдельно отображаем рейтинг P4P с делителем (кроме p4p выбраны еще категории)
+        if (division.isP4P && visibleConfig.length > 1) {
+          return (
+            <Fragment key={division.title}>
+              <DivisionSection
+                title={division.title}
+                fighters={data.filter((fighter) => fighter.p4pRank !== undefined).sort((a, b) => a.p4pRank! - b.p4pRank!)}
+                isP4P
+              />
+              <DivisionDevider />
+            </Fragment>
+          )
+          // отображаем p4p без делителя (выбран только p4p)
+        } else if (division.isP4P && visibleConfig.length === 1) {
           return (
             <Fragment key={division.title}>
               <DivisionSection
@@ -166,6 +177,7 @@ function HomePage() {
               <DivisionSection
                 title={division.title}
                 fighters={data.filter((fighter) => fighter.division === division.title)}
+                weightLimit={division.weightLimit}
               />
               <DivisionDevider />
             </Fragment>
@@ -177,6 +189,7 @@ function HomePage() {
               <DivisionSection
                 title={division.title}
                 fighters={data.filter((fighter) => fighter.division === division.title)}
+                weightLimit={division.weightLimit}
               />
             </Fragment>
           )

@@ -50,12 +50,7 @@ export const RosterFilters = ({ search, selectedDivisions, onSearchChange, onSel
                         </button>
                     </li>
                 )
-            }
-
-
-
-
-            )}
+            })}
         </ul>
     )
 
