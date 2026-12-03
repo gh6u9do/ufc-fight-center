@@ -1,12 +1,61 @@
+import { Fragment } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fetchFighters } from '../api/fighterApi'
 import { DivisionSection } from '../features/roster/DivisionSection';
 import { DivisionDevider } from '../components/DivisionDevider';
+import { RosterFilters } from '../features/roster/RosterFilters';
+import { z } from 'zod'
+import type { TDivision } from '../types/fighter'
+
+// конфигурация дивизионов: порядок в массиве = порядок секций на странице
+type TDivisionConfig = {
+  // заголовок секции = значение поля division у бойца (везде lowercase)
+  title: TDivision | 'pound for pound'
+  // лимит веса, подпись под заголовком
+  weightLimit?: string
+  // секция pound for pound строится по p4pRank
+  isP4P?: boolean
+}
+
+const divisionConfig: TDivisionConfig[] = [
+  { title: 'pound for pound', isP4P: true },
+  { title: 'flyweight', weightLimit: '125lbs' },
+  { title: 'bantamweight', weightLimit: '135lbs' },
+  { title: 'featherweight', weightLimit: '145lbs' },
+  { title: 'lightweight', weightLimit: '155lbs' },
+  { title: 'welterweight', weightLimit: '170lbs' },
+  { title: 'middleweight', weightLimit: '185lbs' },
+  { title: 'light heavyweight', weightLimit: '205lbs' },
+  { title: 'heavyweight', weightLimit: '265lbs' },
+]
+
+const divisionSchema = z.enum([
+  'pound for pound',
+  'flyweight',
+  'bantamweight',
+  'featherweight',
+  'lightweight',
+  'welterweight',
+  'middleweight',
+  'light heavyweight',
+  'heavyweight',
+])
+
+// схема валидации search params
+const searchScheme = z.object({
+  // catch - по дефолту подставляет пустую строку при битом параметре
+  search: z.string().catch(''),
+  // catch подставляет пустой массив при битом параметре
+  divisions: z.array(divisionSchema).catch([]),
+})
+
 
 export const Route = createFileRoute('/')({
+  validateSearch: searchScheme,
   component: HomePage,
 })
+
 
 function HomePage() {
   // используем useQuery для получения бойцов через API
@@ -14,6 +63,59 @@ function HomePage() {
     queryKey: ['fighters'],
     queryFn: fetchFighters
   });
+
+  const navigate = Route.useNavigate();
+
+  // достаем search параметры из типизированного метода роута, чтобы он подтянул типы из схемы
+  const { search, divisions } = Route.useSearch();
+
+
+  // функция-обработчик клика по таблетке весовой категории
+  function handleToggleDivision(title: TDivision | 'all' | 'pound for pound') {
+    // если выбраны все весовые категории, то обнуляем массив
+    if (title === 'all') {
+      // функцией navigate сохраняем все параметры и убираем оттуда дивизионы
+      navigate({
+        to: '/',
+        search: (prev) => ({
+          ...prev,
+          divisions: []
+        })
+      })
+      // если выбран какой-то конкретный вес то проверяем есть ли он в массив и переключаем его
+    } else {
+      divisions.includes(title) ?
+        // если уже есть такая категория то убираем из параметров
+        navigate({
+          to: '/',
+          search: (prev) => ({
+            ...prev,
+            divisions: prev.divisions.filter((division) => division !== title)
+          })
+        })
+        : 
+        navigate({
+          to: '/',
+          search: (prev) => ({
+            ...prev,
+            divisions: [...prev.divisions, title]
+          })
+        })
+    }
+  }
+
+
+  // функция обработчик поискового запроса
+  function handleChangeSearchValue(value: string) {
+    // функцией navigate меняем search параметр
+    navigate({
+      to: '/',
+      search: (prev) => ({
+        ...prev, 
+        search: value
+      })
+    })
+  }
 
   // если данные пока загружаются показываем загрузку
   if (isPending) {
@@ -29,88 +131,57 @@ function HomePage() {
     )
   }
 
-  // достаем только тех кто в рейтинге p4p, фильтруем их по возрастанию
-  const filteredP4p = data.filter((fighter) => fighter.p4pRank !== undefined).sort((a, b) => a.p4pRank! - b.p4pRank!);
-
-  // достаем бойцов категории FLYWEIGHT
-  const filteredFlyweight = data.filter((fighter) => fighter.division === 'Flyweight');
-
-  // достаем бойцов категории BANTAMWEIGHT
-  const filteredBantamweight = data.filter((fighter) => fighter.division === 'Bantamweight');
-
-  // достаем бойцов категории FEATHERWEIGHT
-  const filteredFeatherweight = data.filter((fighter) => fighter.division === 'Featherweight');
-
-  // бойцы категории LIGHTWEIGHT
-  const filteredLighweight = data.filter((fighter) => fighter.division === 'Lightweight');
-
-  // бойцы категории WELTERWEIGHT
-  const filteredWelterweight = data.filter((fighter) => fighter.division === 'Welterweight');
-
-  // бойцы категории MIDDLEWEIGHT
-  const filteredMiddleweight = data.filter((fighter) => fighter.division === 'Middleweight');
-
-  // бойцы категории LIGHT HEAVEWEIGHT
-  const filteredLightHeaveweight = data.filter((figter) => figter.division === 'Light Heavyweight');
-  
-  // бойцы категории HEAVYWEIGHT
-  const filteredHeavyWeight = data.filter((fighter) => fighter.division === 'Heavyweight' );
+  // фильтруем конфиг в соответствии с выбранными категориями в search params
+  // пустой массив = выбраны все категории
+  const visibleConfig = divisions.length === 0
+    ? divisionConfig
+    : divisionConfig.filter((d) => divisions.includes(d.title))
 
   return (
     <section className='flex flex-col gap-6'>
-      <DivisionSection
-        title='pound for pound'
-        fighters={filteredP4p}
-        isP4P
+      <RosterFilters
+        search={search}
+        selectedDivisions={divisions}
+        onSelectedDivisionsChange={handleToggleDivision}
+        onSearchChange={handleChangeSearchValue}
       />
-      <DivisionDevider />
-      <DivisionSection
-        title='flyweight'
-        weightLimit='125lbs'
-        fighters={filteredFlyweight}
-      />
-      <DivisionDevider />
-      <DivisionSection
-        title='bantamweight'
-        weightLimit='135lbs'
-        fighters={filteredBantamweight}
-      />
-      <DivisionDevider/>
-      <DivisionSection
-        title='featherweight' 
-        weightLimit='145lbs'
-        fighters={filteredFeatherweight}
-      />
-      <DivisionDevider/>
-      <DivisionSection 
-        title='lighweight'
-        weightLimit='155lbs'
-        fighters={filteredLighweight}
-      />
-      <DivisionDevider/>
-      <DivisionSection 
-        title='welterweight'
-        weightLimit='170lbs'
-        fighters={filteredWelterweight}
-      />
-      <DivisionDevider />
-      <DivisionSection 
-        title='Middleweight'
-        weightLimit='185lbs'
-        fighters={filteredMiddleweight}
-      />
-      <DivisionDevider/>
-      <DivisionSection 
-        title='Light heavyweight'
-        weightLimit='205lbs'
-        fighters={filteredLightHeaveweight}
-      />
-      <DivisionDevider/>
-      <DivisionSection 
-        title='heavyweight'
-        weightLimit='265'
-        fighters={filteredHeavyWeight}
-      />
+
+      {/* проходим по всем дивизионам и отображаем бойцов */}
+      {visibleConfig.map((division, index, arr) => {
+        // отдельно отображаем рейтинг P4P
+        if (division.isP4P) {
+          return (
+            <Fragment key={division.title}>
+              <DivisionSection
+                title={division.title}
+                fighters={data.filter((fighter) => fighter.p4pRank !== undefined).sort((a, b) => a.p4pRank! - b.p4pRank!)}
+                isP4P
+              />
+            </Fragment>
+          )
+          // отображаем не крайний дивизион с разделителем 
+        } else if (index < arr.length - 1) {
+          return (
+            <Fragment key={division.title}>
+              <DivisionSection
+                title={division.title}
+                fighters={data.filter((fighter) => fighter.division === division.title)}
+              />
+              <DivisionDevider />
+            </Fragment>
+          )
+        } else {
+          return (
+            // последний дивизион показываем без разделителя
+            <Fragment key={division.title}>
+              <DivisionSection
+                title={division.title}
+                fighters={data.filter((fighter) => fighter.division === division.title)}
+              />
+            </Fragment>
+          )
+        }
+      })}
     </section>
   )
 }

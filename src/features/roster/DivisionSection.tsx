@@ -1,6 +1,6 @@
 import type { IFighter } from "../../types/fighter"
 import { useState } from "react"
-import { FighterCard } from "./FigtherCard"
+import { FighterCard } from "./FighterCard"
 
 type TDivisionSection = {
     title: string,

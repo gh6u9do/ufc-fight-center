@@ -1,11 +1,18 @@
 import type { IFighter } from "../../types/fighter"
 import { getAvatarFallbackUrl } from "../../utils/avatar"
+import { useCampStore } from "../camp/useCampStore"
+import { Bookmark } from "lucide-react"
 
 type TFighterHero = {
     fighter: IFighter
 }
 
 export const FighterHero = ({ fighter }: TFighterHero) => {
+    // состояние "в Кэмпе" выводим из стора
+    const isInCamp = useCampStore((state) => state.fightersId.includes(fighter.id))
+
+    const addToCamp = useCampStore((state) => state.addToCamp);
+    const removeFromCamp = useCampStore((state) => state.removeFromCampById);
 
     // рекорд хранится строкой "W-L-D(-NC)", раскладываем по частям
     const [wins, losses, draws] = fighter.record.split('-');
@@ -32,13 +39,14 @@ export const FighterHero = ({ fighter }: TFighterHero) => {
                         e.currentTarget.src = getAvatarFallbackUrl(fighter.name);
                     }}
                 />
+                {/* если чемп - добавляем квадратик */}
                 {fighter.isChampion && (
                     <span className="absolute -bottom-1 -right-1 flex items-center justify-center w-8 h-8 rounded-[4px] bg-ufc-gold text-black text-sm font-black shadow-[0_0_8px_rgba(250,204,21,0.45)]">
                         C
                     </span>
                 )}
             </div>
-            
+
             {/* блок с именем, прозвищем и регалиями */}
             <div className="flex flex-col items-center gap-1 text-center">
                 <h1 className="uppercase italic font-black text-3xl tracking-wider text-ufc-text">
@@ -48,6 +56,7 @@ export const FighterHero = ({ fighter }: TFighterHero) => {
                     <span className="text-ufc-muted italic">"{fighter.nickname}"</span>
                 )}
 
+                {/* блок с достижениями */}
                 <div className="flex flex-wrap justify-center gap-2 mt-2">
                     {/* если чимп то пишем что чемп + в каком весе */}
                     {fighter.isChampion ? (
@@ -65,6 +74,24 @@ export const FighterHero = ({ fighter }: TFighterHero) => {
                             P4P #{fighter.p4pRank}
                         </span>
                     )}
+                    {/* кнопка сохранения бойца в свой кемп */}
+                    {isInCamp ? (
+                        <span
+                            className="cursor-pointer"
+                            onClick={() => removeFromCamp(fighter.id)}
+                            aria-label="remove from camp"
+                        >
+                            <Bookmark className="fill-ufc-red stroke-ufc-red transition-colors duration-200"></Bookmark>
+                        </span>) : (
+                        <span
+                            className="cursor-pointer"
+                            onClick={() => addToCamp(fighter.id)}
+                            aria-label="add to camp"
+                        >
+                            <Bookmark className="fill-transparent transition-colors duration-200"></Bookmark>
+                        </span>
+                    )
+                    }
                 </div>
             </div>
 

@@ -1,12 +1,12 @@
 export type TDivision =
-    | 'Flyweight'
-    | 'Bantamweight'
-    | 'Featherweight'
-    | 'Lightweight'
-    | 'Welterweight'
-    | 'Middleweight'
-    | 'Light Heavyweight'
-    | 'Heavyweight';
+    | 'flyweight'
+    | 'bantamweight'
+    | 'featherweight'
+    | 'lightweight'
+    | 'welterweight'
+    | 'middleweight'
+    | 'light heavyweight'
+    | 'heavyweight';
 
 export interface IFighter {
     id: string;

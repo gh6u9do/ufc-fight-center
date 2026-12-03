@@ -23,3 +23,22 @@
     /* Второстепенный текст (рекорды, вес) */
     --color-ufc-muted: #a1a1aa;
 }
+
+@utility scrollbar-thin-red {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ufc-red) transparent;
+
+    &::-webkit-scrollbar {
+        height: 3px;
+    }
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+        background: var(--color-ufc-red);
+        border-radius: 999px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+        background: var(--color-ufc-red-hover);
+    }
+}
