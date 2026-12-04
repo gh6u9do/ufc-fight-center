@@ -7,7 +7,7 @@ import { DivisionDevider } from '../components/DivisionDevider';
 import { RosterFilters } from '../features/roster/RosterFilters';
 import { RosterSkeleton } from '../features/roster/RosterSkeleton';
 import { z } from 'zod'
-import type { TDivision } from '../types/fighter'
+import type { IFighter, TDivision } from '../types/fighter'
 
 // конфигурация дивизионов: порядок в массиве = порядок секций на странице
 type TDivisionConfig = {
@@ -18,6 +18,9 @@ type TDivisionConfig = {
   // секция pound for pound строится по p4pRank
   isP4P?: boolean
 }
+
+// типизируем объект секции с бойцами
+type TDivisionSection = TDivisionConfig & { fighters: IFighter[] };
 
 const divisionConfig: TDivisionConfig[] = [
   { title: 'pound for pound', isP4P: true },
@@ -118,6 +121,31 @@ function HomePage() {
     })
   }
 
+  // функция собирает отображаемые данные по секциям
+  function buildSections(config: TDivisionConfig[], fighters: IFighter[], query: string): TDivisionSection[] {
+
+    // приводим запрос к нормальному виду
+    const normolizedQuery = query.trim().toLowerCase();
+
+    // возвращаем отфильтрованный конфиг
+    return config
+      // убираем p4p если если есть активный поиск
+      .filter((d) => !(normolizedQuery && d.isP4P))
+      // наполняем бойцами
+      .map((d) => ({
+        ...d,
+        fighters: (d.isP4P
+          ?
+          fighters.filter((fighter) => fighter.p4pRank !== undefined).sort((a, b) => a.p4pRank! - b.p4pRank!)
+          :
+          fighters.filter((fighter) => fighter.division === d.title)
+        ).filter((f) => f.name.toLowerCase().includes(normolizedQuery) || (f.nickname?.toLowerCase().includes(normolizedQuery) ?? false))
+      }))
+      // убираем пустые секции без бойцов
+      .filter((section) => section.fighters.length > 0)
+
+  }
+
   // если данные пока загружаются показываем скелетон
   if (isPending) {
     return <RosterSkeleton />
@@ -134,7 +162,11 @@ function HomePage() {
   // пустой массив = выбраны все категории
   const visibleConfig = divisions.length === 0
     ? divisionConfig
-    : divisionConfig.filter((d) => divisions.includes(d.title))
+    : divisionConfig.filter((d) => divisions.includes(d.title)
+    );
+
+  // собираем секции с бойцами
+  const sections = buildSections(visibleConfig, data, search);
 
   return (
     <section className='flex flex-col gap-6'>
@@ -145,56 +177,37 @@ function HomePage() {
         onSearchChange={handleChangeSearchValue}
       />
 
-      {/* проходим по всем дивизионам и отображаем бойцов */}
-      {visibleConfig.map((division, index, arr) => {
-        // отдельно отображаем рейтинг P4P с делителем (кроме p4p выбраны еще категории)
-        if (division.isP4P && visibleConfig.length > 1) {
+      {/* проходим по всем секциям и отображаем бойцов*/}
+      {sections.map((section, index, arr) => {
+        // если секция не последняя - показываем ее с делителем
+        if (index < arr.length - 1) {
           return (
-            <Fragment key={division.title}>
+            <Fragment key={section.title}>
               <DivisionSection
-                title={division.title}
-                fighters={data.filter((fighter) => fighter.p4pRank !== undefined).sort((a, b) => a.p4pRank! - b.p4pRank!)}
-                isP4P
-              />
-              <DivisionDevider />
-            </Fragment>
-          )
-          // отображаем p4p без делителя (выбран только p4p)
-        } else if (division.isP4P && visibleConfig.length === 1) {
-          return (
-            <Fragment key={division.title}>
-              <DivisionSection
-                title={division.title}
-                fighters={data.filter((fighter) => fighter.p4pRank !== undefined).sort((a, b) => a.p4pRank! - b.p4pRank!)}
-                isP4P
-              />
-            </Fragment>
-          )
-          // отображаем не крайний дивизион с разделителем 
-        } else if (index < arr.length - 1) {
-          return (
-            <Fragment key={division.title}>
-              <DivisionSection
-                title={division.title}
-                fighters={data.filter((fighter) => fighter.division === division.title)}
-                weightLimit={division.weightLimit}
+                title={section.title}
+                isP4P={section.isP4P}
+                weightLimit={section.weightLimit}
+                fighters={section.fighters}
               />
               <DivisionDevider />
             </Fragment>
           )
         } else {
           return (
-            // последний дивизион показываем без разделителя
-            <Fragment key={division.title}>
+            <Fragment key={section.title}>
               <DivisionSection
-                title={division.title}
-                fighters={data.filter((fighter) => fighter.division === division.title)}
-                weightLimit={division.weightLimit}
+                title={section.title}
+                isP4P={section.isP4P}
+                weightLimit={section.weightLimit}
+                fighters={section.fighters}
               />
             </Fragment>
           )
         }
+
       })}
+
+
     </section>
   )
 }
