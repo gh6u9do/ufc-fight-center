@@ -2,7 +2,7 @@ import type { TDivision } from "../../types/fighter"
 import { cn } from "../../utils/cn"
 import { Fragment } from 'react'
 import { useState } from "react"
-import { Search } from "lucide-react"
+import { Search, X } from "lucide-react"
 
 type TRosterFilters = {
     search?: string,
@@ -25,10 +25,10 @@ const titles: (TDivision | 'all' | 'pound for pound')[] = [
     'heavyweight'
 ]
 
-export const RosterFilters = ({ selectedDivisions, onSearchChange, onSelectedDivisionsChange }: TRosterFilters) => {
+export const RosterFilters = ({ search, selectedDivisions, onSearchChange, onSelectedDivisionsChange }: TRosterFilters) => {
 
     // стейт для поля поиска
-    const [searchState, setSearchState] = useState('');
+    const [searchState, setSearchState] = useState(search ?? '');
 
 
     // функция сабмита формы с полем поиска
@@ -54,16 +54,29 @@ export const RosterFilters = ({ selectedDivisions, onSearchChange, onSelectedDiv
                     placeholder="Justin Gaethje"
                     className="w-full bg-transparent outline-none text-sm placeholder:text-ufc-muted"
                 />
+                {searchState.length > 0 ? (
+                    <button
+                        type='button'
+                        onClick={() => {
+                            setSearchState('');
+                            onSearchChange('');
+                        }}
+                        aria-label="Clear"
+                        className="shrink-0 p-2 -my-1 -mr-1 rounded-md text-ufc-muted hover:text-ufc-red transition-colors cursor-pointer"
+                    >
+                        <X size={18}></X>
+                    </button>
+                ) : ''}
                 <button
                     type="submit"
-                    aria-label="Найти"
+                    aria-label="Find"
                     className="shrink-0 p-2 -my-1 -mr-1 rounded-md text-ufc-muted hover:text-white transition-colors cursor-pointer"
                 >
                     <Search size={18} />
                 </button>
             </form>
 
-            <ul className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin-red">
+            <ul className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin-red p-1">
                 {titles.map((title) => {
 
                     // проверяем активна ли кнопка

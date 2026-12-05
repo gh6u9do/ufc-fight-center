@@ -8,6 +8,7 @@ import { RosterFilters } from '../features/roster/RosterFilters';
 import { RosterSkeleton } from '../features/roster/RosterSkeleton';
 import { z } from 'zod'
 import type { IFighter, TDivision } from '../types/fighter'
+import { EmptyState } from '../components/EmptyState';
 
 // конфигурация дивизионов: порядок в массиве = порядок секций на странице
 type TDivisionConfig = {
@@ -88,8 +89,8 @@ function HomePage() {
       })
       // если выбран какой-то конкретный вес то проверяем есть ли он в массив и переключаем его
     } else {
-      divisions.includes(title) ?
-        // если уже есть такая категория то убираем из параметров
+      // если уже есть такая категория то убираем из параметров
+      if(divisions.includes(title)) {
         navigate({
           to: '/',
           search: (prev) => ({
@@ -97,7 +98,7 @@ function HomePage() {
             divisions: prev.divisions.filter((division) => division !== title)
           })
         })
-        :
+      } else {
         navigate({
           to: '/',
           search: (prev) => ({
@@ -105,6 +106,7 @@ function HomePage() {
             divisions: [...prev.divisions, title]
           })
         })
+      }
     }
   }
 
@@ -175,10 +177,32 @@ function HomePage() {
         selectedDivisions={divisions}
         onSelectedDivisionsChange={handleToggleDivision}
         onSearchChange={handleChangeSearchValue}
+        // key помогает держать синхрон стейта при внешнем сбросе URL
+        key={search}
       />
+      
+      {/* если массив с секциями пуст (бойцов нет) */}
+      {sections.length === 0 && (
+        <EmptyState 
+          title='No fighters found'
+          description='Try a different name or reset your filters'
+          action={{
+            label: 'Reset filters',
+            onClick: () => {
+              navigate({
+                to: '/',
+                search: {
+                  search: '', 
+                  divisions: []
+                }
+              })
+            }
+          }}
+        />
+      )} 
 
       {/* проходим по всем секциям и отображаем бойцов*/}
-      {sections.map((section, index, arr) => {
+      {sections.length > 0 && sections.map((section, index, arr) => {
         // если секция не последняя - показываем ее с делителем
         if (index < arr.length - 1) {
           return (

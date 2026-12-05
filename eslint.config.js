@@ -19,4 +19,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // роут-файлы TanStack Router экспортируют объект Route, а компонент передают
+    // в createFileRoute — паттерн несовместим с правилом, HMR обрабатывает router-plugin
+    files: ['src/routes/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])
