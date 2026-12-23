@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import type { IFighter } from "../../types/fighter"
+import type { IFighter } from "../../types"
 import { getAvatarFallbackUrl } from "../../utils/avatar"
 
 type IFighterCard = {

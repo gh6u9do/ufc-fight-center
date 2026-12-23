@@ -1,4 +1,4 @@
-import type { IFighter } from '../types/fighter';
+import type { IFighter } from '../types';
 import { getAvatarFallbackUrl } from '../utils/avatar';
 
 // Данные актуализированы по официальному сайту ufc.com (рейтинги и профили бойцов)

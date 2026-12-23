@@ -7,7 +7,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import './index.css'
 
 // создаем управляющий инстанс роутера
-const router = createRouter({ routeTree: routeTree });
+const router = createRouter({ 
+  routeTree: routeTree, 
+ });
 
 // создаем клиент для запросов к серверным данным
 const queryClient = new QueryClient();

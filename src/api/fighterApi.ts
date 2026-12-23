@@ -1,5 +1,5 @@
 import { ALL_MOCK_FIGHTERS } from "../data/fighters.mock";
-import type { IFighter } from "../types/fighter";
+import type { IFighter } from "../types";
 
 
 //  функция достает всех бойцов из бд (в данном случае моковые данные)

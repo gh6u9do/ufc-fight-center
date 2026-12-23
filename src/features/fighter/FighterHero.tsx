@@ -1,4 +1,4 @@
-import type { IFighter } from "../../types/fighter"
+import type { IFighter } from "../../types"
 import { getAvatarFallbackUrl } from "../../utils/avatar"
 import { useCampStore } from "../camp/useCampStore"
 import { Bookmark } from "lucide-react"
@@ -9,7 +9,7 @@ type TFighterHero = {
 
 export const FighterHero = ({ fighter }: TFighterHero) => {
     // состояние "в Кэмпе" выводим из стора
-    const isInCamp = useCampStore((state) => state.fightersId.includes(fighter.id))
+    const isInCamp = useCampStore((state) => state.savedFightersId.includes(fighter.id))
 
     const addToCamp = useCampStore((state) => state.addToCamp);
     const removeFromCamp = useCampStore((state) => state.removeFromCampById);

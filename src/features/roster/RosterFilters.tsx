@@ -1,4 +1,4 @@
-import type { TDivision } from "../../types/fighter"
+import type { TDivision } from "../../types"
 import { cn } from "../../utils/cn"
 import { Fragment } from 'react'
 import { useState } from "react"

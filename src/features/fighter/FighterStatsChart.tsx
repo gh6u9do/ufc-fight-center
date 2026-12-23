@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { IFighter } from "../../types/fighter"
+import type { IFighter } from "../../types"
 
 type TFighterStatsChart = {
     fighter: IFighter

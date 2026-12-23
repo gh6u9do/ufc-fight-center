@@ -1,4 +1,4 @@
-import type { IFighter } from "../../types/fighter"
+import type { IFighter } from "../../types"
 import { useState } from "react"
 import { FighterCard } from "./FighterCard"
 

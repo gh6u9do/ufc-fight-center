@@ -4,10 +4,11 @@ import { persist } from 'zustand/middleware';
 // типизируем стор
 interface CampState {
     // храним id сохраненных бойцов
-    fightersId: string[],
+    savedFightersId: string[],
 
-    // экшены
+    // редюсер добавления в бойца в сохраненные
     addToCamp: (fighterId: string) => void,
+    // редюсер удаления бойца из сохраненных
     removeFromCampById: (fighterId: string) => void,
 }
 
@@ -16,15 +17,15 @@ interface CampState {
 export const useCampStore = create<CampState>()(
     persist((set) => ({
         // по умолчанию пустой массив
-        fightersId: [],
+        savedFightersId: [],
         // экшен добавления
         addToCamp: (fighterId) => set((state) =>
-            state.fightersId.includes(fighterId)
+            state.savedFightersId.includes(fighterId)
                 ? state
-                : { fightersId: [...state.fightersId, fighterId] }
+                : { savedFightersId: [...state.savedFightersId, fighterId] }
         ),
         // экшен удаления
-        removeFromCampById: (fighterId) => set((state) => ({ fightersId: state.fightersId.filter((id) => id !== fighterId) }))
+        removeFromCampById: (fighterId) => set((state) => ({ savedFightersId: state.savedFightersId.filter((id) => id !== fighterId) }))
     }), {
         name: 'user-camp'
     })

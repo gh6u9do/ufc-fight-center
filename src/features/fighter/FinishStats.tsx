@@ -1,5 +1,5 @@
 import { Zap, Hand } from "lucide-react"
-import type { IFighter } from "../../types/fighter"
+import type { IFighter } from "../../types"
 
 type TFinishStats = {
     fighter: IFighter

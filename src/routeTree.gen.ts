@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CampRouteImport } from './routes/camp'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as FighterFighterIdRouteImport } from './routes/fighter.$fighterId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const CampRoute = CampRouteImport.update({
   path: '/camp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FighterFighterIdRoute = FighterFighterIdRouteImport.update({
   id: '/fighter/$fighterId',
   path: '/fighter/$fighterId',
@@ -32,30 +38,34 @@ const FighterFighterIdRoute = FighterFighterIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/camp': typeof CampRoute
+  '/events': typeof EventsRoute
   '/fighter/$fighterId': typeof FighterFighterIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/camp': typeof CampRoute
+  '/events': typeof EventsRoute
   '/fighter/$fighterId': typeof FighterFighterIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/camp': typeof CampRoute
+  '/events': typeof EventsRoute
   '/fighter/$fighterId': typeof FighterFighterIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/camp' | '/fighter/$fighterId'
+  fullPaths: '/' | '/camp' | '/events' | '/fighter/$fighterId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/camp' | '/fighter/$fighterId'
-  id: '__root__' | '/' | '/camp' | '/fighter/$fighterId'
+  to: '/' | '/camp' | '/events' | '/fighter/$fighterId'
+  id: '__root__' | '/' | '/camp' | '/events' | '/fighter/$fighterId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CampRoute: typeof CampRoute
+  EventsRoute: typeof EventsRoute
   FighterFighterIdRoute: typeof FighterFighterIdRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fighter/$fighterId': {
       id: '/fighter/$fighterId'
       path: '/fighter/$fighterId'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CampRoute: CampRoute,
+  EventsRoute: EventsRoute,
   FighterFighterIdRoute: FighterFighterIdRoute,
 }
 export const routeTree = rootRouteImport
