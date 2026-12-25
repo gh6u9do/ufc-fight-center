@@ -9,6 +9,7 @@ import './index.css'
 // создаем управляющий инстанс роутера
 const router = createRouter({ 
   routeTree: routeTree, 
+  basepath: import.meta.env.BASE_URL
  });
 
 // создаем клиент для запросов к серверным данным

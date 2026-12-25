@@ -17,10 +17,14 @@ export const Route = createFileRoute('/camp')({
 })
 
 function RouteComponent() {
+  // получаем id избранных бойцов из стора
+  const savedFightersId = useCampStore((state) => state.savedFightersId);
+
   // получаем бойцов через api
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['fighters'],
-    queryFn: fetchFighters
+    queryFn: fetchFighters,
+    enabled: savedFightersId.length > 0
   })
 
   const navigate = Route.useNavigate();
@@ -28,8 +32,6 @@ function RouteComponent() {
   // достаем search параметры
   const { selectedDivisions = [], search = '' } = Route.useSearch();
 
-  // получаем id избранных бойцов из стора
-  const savedFightersId = useCampStore((state) => state.savedFightersId);
 
 
   // функция-обработчик клика по таблетке весовой категории
@@ -147,7 +149,7 @@ function RouteComponent() {
                 label: 'Reset filters',
                 onClick: () => {
                   navigate({
-                    to: '/',
+                    to: '/camp',
                     search: {
                       search: '',
                       selectedDivisions: []

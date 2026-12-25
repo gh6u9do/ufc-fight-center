@@ -14,4 +14,5 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  base: '/ufc-fight-center/'
 })
