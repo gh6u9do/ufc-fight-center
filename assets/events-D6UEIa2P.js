@@ -1,0 +1,1 @@
+import{S as e}from"./index-CmvlEv0r.js";var t=e();function n(){return(0,t.jsx)(`div`,{children:`Hello "/events"!`})}export{n as component};
